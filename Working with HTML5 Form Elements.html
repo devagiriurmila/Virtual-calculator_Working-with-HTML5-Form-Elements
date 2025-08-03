@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Virtual Calculator Registration</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    /* Background Gradient and Glassmorphism */
+    body {
+      min-height: 100vh;
+      margin: 0; padding: 0;
+      background: linear-gradient(120deg, #a8c0ff 0%, #f7e8ff 60%, #f2f6ff 100%);
+      font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 16px 48px 0 rgba(70,120,255,0.15), 0 4px 50px 0 rgba(176, 138, 255, 0.12);
+      border-radius: 22px;
+      padding: 45px 40px 30px 40px;
+      width: 100%;
+      max-width: 440px;
+      animation: fadeIn 1.4s cubic-bezier(.42,.05,.21,.99);
+      backdrop-filter: blur(8px);
+      border: 2.6px solid rgba(168, 192, 255, 0.24);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(32px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+    h2 {
+      letter-spacing: 2.5px;
+      color: #4895ef;
+      margin-bottom: 24px;
+      font-size: 2.1em;
+      text-align: center;
+      font-weight: 900;
+      text-shadow: 0 2px 24px #b1b8f0;
+    }
+    fieldset {
+      border: none;
+      margin: 0 0 25px 0;
+      padding: 0;
+    }
+    legend {
+      font-weight: bold;
+      color: #6936f5;
+      padding-bottom: 2px;
+      font-size: 1.13em;
+      margin-bottom: 12px;
+      letter-spacing: 1.6px;
+    }
+    label {
+      display: block;
+      margin-top: 18px;
+      margin-bottom: 6px;
+      color: #234a92;
+      font-weight: 600;
+      font-size: 1.07em;
+      letter-spacing: 0.15px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 16px;
+      border: 2px solid rgba(147, 174, 255, 0.17);
+      border-radius: 11px;
+      font-size: 1.01em;
+      margin-bottom: 4px;
+      background: rgba(243,244,255,0.36);
+      box-shadow: 0 4px 12px 0 rgba(70, 120, 255, 0.025);
+      transition: border 0.19s, background 0.24s;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border: 2.3px solid #5f72c1;
+      background: #f5faff;
+      box-shadow: 0 0 0 4px #8ccaff29;
+    }
+    ::placeholder { color:#7b93c7; opacity:1;font-size:0.98em;}
+    .options { 
+      display: flex; 
+      gap: 18px; 
+      margin-bottom: 10px; 
+      margin-top: 5px; 
+      flex-wrap: wrap; 
+    }
+    .options label { 
+      margin: 0; 
+      color: #555ea0; 
+      font-weight: 400; 
+      font-size: 1em;
+      letter-spacing: 0.12px;
+    }
+    .calculator-preview textarea {
+      background: linear-gradient(95deg, #e0e7ff 20%, #bdeafe 80%);
+      border: none;
+      box-shadow: 0 1px 4px rgba(205,220,255,0.24);
+      color: #3b305c;
+      font-family: 'JetBrains Mono', 'Consolas', monospace; font-size: 0.99em;
+      border-radius: 7px;
+      margin-top: 12px;
+      margin-bottom: 9px;
+    }
+    .actions {
+      text-align: center; 
+      margin-top: 20px;
+      display: flex; 
+      gap: 12px; 
+      justify-content: center;
+    }
+    button {
+      padding: 12px 32px;
+      border-radius: 24px;
+      border: none;
+      background: linear-gradient(to right, #4895ef 58%, #b085fa 100%);
+      color: #fff;
+      font-weight: bold;
+      font-size: 1.05em;
+      margin: 2px 0;
+      box-shadow: 0 2px 12px 0 rgba(87,30,155,0.09);
+      cursor: pointer;
+      letter-spacing: 0.6px;
+      transition: background 0.18s, transform 0.12s;
+    }
+    button:active {
+      transform: translateY(2.5px) scale(0.98);
+      background: linear-gradient(to right, #5961af 70%, #d7aaff 100%);
+    }
+    button[type=reset] {
+      background: linear-gradient(to right, #767b9e 70%, #dbe3ff 100%);
+      color: #fff;
+    }
+    #progress-bar { 
+      width: 100%; 
+      margin-top: 10px;
+      appearance: none;
+      height: 13px;
+      border-radius: 8px;
+      box-shadow: 0 0 1.5px #b4bcff;
+      background: #e5e8fb;
+      overflow: hidden;
+    }
+    #progress-bar::-webkit-progress-bar { background: #e5e8fb; border-radius:8px; }
+    #progress-bar::-webkit-progress-value { background: linear-gradient(90deg, #57a3fc 10%, #c3a4fa 100%); border-radius:8px; }
+    #progress-bar::-moz-progress-bar { background:linear-gradient(90deg, #57a3fc 10%, #c3a4fa 100%);}
+    .small {
+      font-size: 0.97em;
+      color: #7f8cb5;
+      margin-bottom: 7px;
+    }
+    /* Subtle fade for input on error */
+    input:invalid:not(:focus) { background: linear-gradient(90deg, #57a3fc 10%, #c3a4fa 100%); border-radius:8px; }
+    /* File upload styling */
+    input[type="file"] { 
+      padding: 0;
+      border: none;
+      background: transparent;
+      font-size: 0.97em;
+    }
+    /* Responsive for mobile */
+    @media (max-width: 550px) {
+      .container { padding: 18px 4vw 29px 4vw; }
+      h2 { font-size: 1.36em;}
+    }
+  </style>
+  <!-- Google Fonts for wow effect -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;900&family=JetBrains+Mono&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <h2>Virtual Calculator Registration</h2>
+    <!-- This registration form is HTML5 compliant as per assignment requirements -->
+    <form action="#" method="post" autocomplete="on">
+      <fieldset>
+        <legend>Calculator Preferences</legend>
+        <div class="options">
+          <label><input type="radio" name="calc-type" value="Basic" required> Basic</label>
+          <label><input type="radio" name="calc-type" value="Scientific" required> Scientific</label>
+        </div>
+        <span class="small">Choose at least 4 features:</span>
+        <div class="options">
+          <label><input type="checkbox" name="feature" value="Memory" required>Memory</label>
+          <label><input type="checkbox" name="feature" value="History" required>History</label>
+          <label><input type="checkbox" name="feature" value="Themes" required>Themes</label>
+          <label><input type="checkbox" name="feature" value="Graphing" required>Graphing</label>
+          <label><input type="checkbox" name="feature" value="Fraction" required>Fraction</label>
+        </div>
+        <div class="calculator-preview">
+          <textarea name="calc-preview" rows="2" readonly placeholder="Calculator Preview: Basic / Scientific mode"></textarea>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>User Registration Details</legend>
+        <label for="fullname">Full Name</label>
+        <input type="text" id="fullname" name="fullname" required maxlength="40" autofocus placeholder="Enter your full name">
+
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required minlength="5" maxlength="16" placeholder="Username">
+
+        <!-- ADDED: Age field for number input -->
+        <label for="age">Age</label>
+        <input type="number" id="age" name="age" min="10" max="120" required placeholder="Enter your age">
+
+        <label for="password">Password</label>
+        <input 
+          type="password"
+          id="password"
+          name="password"
+          required
+          minlength="8"
+          maxlength="24"
+          pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*]).{8,24}$"
+          title="8-24 characters, 1 uppercase, 1 lowercase, 1 digit, 1 special character (!@#$%^&*)"
+          placeholder="********" />
+
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required placeholder="you@example.com">
+
+        <label for="tel">Phone Number</label>
+        <input type="tel" id="tel" name="tel" required pattern="[0-9]{10,15}" maxlength="15" placeholder="e.g. 9876543210">
+
+        <label for="birthdate">Birth Date</label>
+        <input type="date" id="birthdate" name="birthdate" required max="2025-01-01">
+
+        <label for="website">Personal Website (URL)</label>
+        <input type="url" id="website" name="website" placeholder="https://your-site.com">
+
+        <label for="favcolor">Favorite Color</label>
+        <input type="color" id="favcolor" name="favcolor" value="#57a3fc">
+
+        <label for="calculator-purpose">Calculator Purpose</label>
+        <select id="calculator-purpose" name="calculator-purpose" required>
+          <option value="">--Select Purpose--</option>
+          <option value="education">Education</option>
+          <option value="finance">Finance</option>
+          <option value="engineering">Engineering</option>
+          <option value="daily">Daily Use</option>
+          <option value="competitive">Competitive Exams</option>
+        </select>
+
+        <label for="comments">Additional Comments</label>
+        <textarea id="comments" name="comments" placeholder="Any extra info or requirements?" maxlength="200"></textarea>
+
+        <label for="avatar">Profile Picture (optional)</label>
+        <input type="file" id="avatar" name="avatar" accept="image/*">
+
+        <!-- ADDED: Search input as required -->
+        <label for="calc-search">Search Calculator Features</label>
+        <input type="search" id="calc-search" name="calc-search" placeholder="Search calculator features…">
+      </fieldset>
+      <label for="progress-bar" class="small">Registration Progress</label>
+      <progress id="progress-bar" value="90" max="100"></progress> 90/100
+
+      <div class="actions">
+        <button type="submit">Register</button>
+        <button type="reset">Reset</button>
+      </div>
+    </form>
+  </div>
+</body>
+</html>
